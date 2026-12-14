@@ -1,4 +1,4 @@
-import { download } from './media.js';
+import { clipboardMedia, download, instagramLink } from './media.js';
 import { addFile, listFiles, readFile, deleteFile } from './storage.js';
 import { strings } from './strings.js';
 
@@ -7,6 +7,7 @@ const settings = el('settings'), folder = el('downloads');
 const scheme = matchMedia('(prefers-color-scheme: dark)');
 let running = false, controller, current, message, statusCode, lastProgress, shareFailed;
 let language, t;
+let igNote;
 
 function preference(id, fallback) {
   let value;
@@ -53,7 +54,10 @@ function render() {
   el('shareHint').textContent = shareFailed ? t.shareError : '';
   if (lastProgress) progress(...lastProgress);
   if (current) el('summary').textContent = current.name.split('.').pop().toUpperCase() + ' · ' + formatSize(current.blob.size);
-  for (const id of ['bubble', 'enter', 'sample', 'folder']) el(id).disabled = running;
+  el('igHint').textContent = t[message + 'Hint'] || '';
+  el('igNote').textContent = t[igNote] || '';
+  el('igPaste').hidden = !navigator.clipboard?.read;
+  for (const id of ['bubble', 'enter', 'sample', 'folder', 'igPaste']) el(id).disabled = running;
 }
 
 function show(view, key, code) {
@@ -62,7 +66,9 @@ function show(view, key, code) {
   shareFailed = false;
   lastProgress = null;
   el('feedback').hidden = !key;
-  for (const id of ['transfer', 'manual', 'result']) el(id).hidden = view !== id;
+  if (view !== 'instagram') el('igOpen').removeAttribute('href');
+  igNote = null;
+  for (const id of ['transfer', 'manual', 'result', 'instagram']) el(id).hidden = view !== id;
   document.body.classList.toggle('active', Boolean(key));
   render();
 }
@@ -107,6 +113,17 @@ async function start(raw) {
       return manual();
     }
   }
+  let publication;
+  try { publication = instagramLink(raw); }
+  catch {
+    running = false;
+    return manual('invalid');
+  }
+  if (publication) {
+    running = false;
+    el('igOpen').href = publication.href;
+    return show('instagram', publication.kind);
+  }
   controller = new AbortController();
   el('cancel').disabled = false;
   show('transfer', 'connecting');
@@ -132,12 +149,31 @@ async function start(raw) {
     controller = null;
   }
 
+  await storeFile(file);
+}
+
+async function storeFile(file) {
   show(null, 'storing');
   let saved = false;
   try { await addFile(file); saved = true; } catch { /* Keep the file available for export. */ }
   running = false;
   result(file, saved);
 }
+
+el('igPaste').onclick = async () => {
+  if (running) return;
+  running = true;
+  igNote = 'reading';
+  render();
+  try {
+    const file = await clipboardMedia(await navigator.clipboard.read());
+    await storeFile(file);
+  } catch (error) {
+    running = false;
+    igNote = error.code === 'tooLarge' ? 'tooLarge' : 'clipboardEmpty';
+    render();
+  }
+};
 
 el('bubble').onclick = () => start();
 el('manual').onsubmit = event => { event.preventDefault(); el('url').blur(); start(el('url').value); };

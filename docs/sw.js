@@ -1,6 +1,6 @@
 // Only cache the shell. Never intercept clipboard links or cache downloaded files here.
 const prefix = 'cloudload-shell-' + self.registration.scope;
-const version = prefix + '-0.1.0';
+const version = prefix + '-0.1.1';
 const shell = ['./', './index.html', './style.css', './app.js', './media.js', './strings.js',
   './storage.js', './manifest.webmanifest', './icons/apple.png', './icons/192.png', './icons/512.png'];
 const assets = new Set(shell.map(path => new URL(path, self.location.href).href));

@@ -32,6 +32,14 @@
     </button>
     <section id="feedback" hidden>
       <p id="message" role="status"></p>
+      <div id="instagram" hidden>
+        <p class="detail" id="igHint"></p>
+        <div class="actions">
+          <a class="primary" id="igOpen" target="_blank" rel="noopener noreferrer" data-i="igOpen"></a>
+          <button class="pill" id="igPaste" data-i="igPaste"></button>
+        </div>
+        <p class="detail" id="igNote" role="status"></p>
+      </div>
       <div id="transfer" hidden>
         <progress id="meter" max="100" aria-label="Прогресс"></progress>
         <p class="detail" id="amount"></p>
@@ -60,7 +68,7 @@
     <button id="sample" class="row" data-i="sample"></button>
     <p class="detail" data-i="supported"></p>
     <p class="detail" data-i="retention"></p>
-    <p class="brand">Cloudload 0.1.0</p>
+    <p class="brand">Cloudload 0.1.1</p>
   </dialog>
   <dialog id="downloads" aria-labelledby="listTitle">
     <div class="bar"><h1 id="listTitle" data-i="downloads"></h1><button class="close" data-i="done"></button></div>

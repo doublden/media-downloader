@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
-import { download, parseLink, MAX_BYTES } from '../docs/media.js';
+import { download, parseLink, MAX_BYTES, instagramLink, clipboardMedia } from '../docs/media.js';
 
 const link = 'https://example.test/private-path.php?token=secret#fragment';
 const png = Buffer.from(
@@ -202,4 +202,46 @@ test('loopback integration: follows a redirect and downloads a PNG byte for byte
   t.after(() => server.close());
   const { blob } = await download('http://127.0.0.1:' + server.address().port + '/start');
   assert.deepEqual(Buffer.from(await blob.arrayBuffer()), png);
+});
+
+test('Instagram share links stay local and lose tracking parameters, but retain slide and story IDs', async t => {
+  const fetch = t.mock.method(globalThis, 'fetch', () => assert.fail('unwanted request'));
+  const base = 'https://www.instagram.com/';
+  for (const [link, kind, target] of [
+    ['m.instagram.com/reel/AbCd-34_D9/?lqvp=test#fragment', 'reel', 'reel/AbCd-34_D9/'],
+    ['instagram.com/example.2/reels/Bc_P4-5?igsh=foo', 'reel', 'reel/Bc_P4-5/'],
+    ['instagr.am/p/1/?img_index=3&utm_source=share', 'post', 'p/1/?img_index=3'],
+    ['www.instagram.com/name/p/2/?img_index=javascript%3Aalert', 'post', 'p/2/'],
+    ['instagram.com/stories/some.user/1234567890123456789/?igsh=test', 'story', 'stories/some.user/1234567890123456789/']
+  ]) {
+    assert.deepEqual(instagramLink('https://' + link), {kind, href: base + target});
+  }
+  for (const path of ['instagram.com/stories/somebody/', 'instagram.com/stories/highlights/123',
+    'instagram.com/accounts/login/', 'instagram.com/private/', 'instagram.com/p/abc/other',
+    'instagram.com.evil.test/p/AbC', 'evil.test/reel/A1', 'instagram.com:9999/reel/Abc',
+    'unrelated.instagram.com/reel/X', 'instagram.com/stories/user/not_an_id']) {
+    assert.equal(instagramLink('https://' + path), null);
+  }
+  for (const path of ['http://instagram.com/p/123', 'https://user@instagram.com/reel/A1', 'javascript:alert(1)']) {
+    assert.throws(() => instagramLink(path), {code:'invalid'});
+  }
+  assert.equal(fetch.mock.callCount(), 0);
+});
+
+test('local paste checks actual media bytes and ignores thumbnails accompanying links', async t => {
+  t.mock.method(globalThis, 'fetch', () => assert.fail('no network on paste'));
+  const item = values => ({types: Object.keys(values), getType: async key => new Blob([values[key]])});
+  const video = container('mp42','vide');
+  for (const [mime, data] of [['image/png',png],['video/mp4',video]]) {
+    const file = await clipboardMedia([item({[mime]:data})]);
+    assert.equal(file.blob.type,mime);
+    assert.deepEqual(Buffer.from(await file.blob.arrayBuffer()),data);
+  }
+  for (const values of [{'text/plain':link}, {'text/plain':link,'image/png':png},
+    {'text/uri-list':link,'image/png':png}, {'text/html':'<a>photo</a>'}]) {
+    await assert.rejects(clipboardMedia([item(values)]), {code:'clipboardEmpty'});
+  }
+  await assert.rejects(clipboardMedia([item({'image/png':'html'})]), {code:'format'});
+  await assert.rejects(clipboardMedia([]), {code:'clipboardEmpty'});
+  await assert.rejects(clipboardMedia([{types:['image/png'],getType:async()=>({size:MAX_BYTES+1})}]), {code:'tooLarge'});
 });

@@ -11,7 +11,7 @@ class MediaError extends Error {
 
 const loopback = host => ['localhost', '127.0.0.1', '[::1]'].includes(host);
 
-export function parseLink(raw) {
+function safeURL(raw) {
   const text = typeof raw === 'string' ? raw.trim() : '';
   if (!/^https?:\/\/[^/?#]/i.test(text) || /[\s\\\x00-\x1f\x7f]/.test(text)) {
     throw new MediaError('invalid');
@@ -20,15 +20,42 @@ export function parseLink(raw) {
   try { url = new URL(text); } catch { throw new MediaError('invalid'); }
   const host = url.hostname.replace(/\.+$/, '');
   if (!host || url.username || url.password) throw new MediaError('invalid');
-  if (/(^|\.)(instagram\.com|instagr\.am)$/.test(host)) throw new MediaError('instagram');
-  if (/(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be|googlevideo\.com)$/.test(host)) {
-    throw new MediaError('youtube');
-  }
   if (url.protocol !== 'https:' &&
       !(loopback(host) && (!globalThis.location || loopback(location.hostname)))) {
     throw new MediaError('invalid');
   }
   url.hash = '';
+  return url;
+}
+
+// Only offer navigation for known public permalink shapes. Never pass a share
+// token, tracking query or URL supplied by a redirect to an external handler.
+export function instagramLink(raw) {
+  const url = safeURL(raw);
+  const host = url.hostname.replace(/\.+$/, '');
+  if (!/^(?:(?:www|m)\.)?(?:instagram\.com|instagr\.am)$/.test(host) || url.port) return null;
+  const path = url.pathname;
+  const story = /^\/stories\/([a-zA-Z0-9_.]{1,30})\/(\d{1,24})\/?$/.exec(path);
+  const post = /^\/(?:[a-zA-Z0-9_.]{1,30}\/)?(p|reel|reels|tv)\/([a-zA-Z0-9_-]{1,32})\/?$/.exec(path);
+  const base = 'https://www.instagram.com/';
+  if (story && story[1].toLowerCase() !== 'highlights') {
+    return { kind: 'story', href: base + 'stories/' + story[1] + '/' + story[2] + '/' };
+  }
+  if (!post) return null;
+  const type = post[1] === 'reels' ? 'reel' : post[1];
+  const link = new URL(type + '/' + post[2] + '/', base);
+  const slide = url.searchParams.get('img_index');
+  if (type === 'p' && /^[1-9]\d?$/.test(slide)) link.searchParams.set('img_index', slide);
+  return { kind: type === 'reel' ? 'reel' : 'post', href: link.href };
+}
+
+export function parseLink(raw) {
+  const url = safeURL(raw);
+  const host = url.hostname.replace(/\.+$/, '');
+  if (/(^|\.)(instagram\.com|instagr\.am)$/.test(host)) throw new MediaError('instagram');
+  if (/(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be|googlevideo\.com)$/.test(host)) {
+    throw new MediaError('youtube');
+  }
   return url;
 }
 
@@ -104,6 +131,28 @@ function checkAbort(signal) {
   if (signal?.aborted) throw new DOMException('Cancelled', 'AbortError');
 }
 
+// A clipboard item can carry a thumbnail alongside a shared link. Ignore that
+// representation rather than passing a preview off as the original publication.
+export async function clipboardMedia(items) {
+  if (items.length !== 1) throw new MediaError('clipboardEmpty');
+  const item = items[0];
+  if (item.types.includes('text/uri-list')) throw new MediaError('clipboardEmpty');
+  if (item.types.includes('text/plain')) {
+    const text = await item.getType('text/plain');
+    if (text.size > 4096 || /https?:\/\//i.test(await text.text())) throw new MediaError('clipboardEmpty');
+  }
+  const type = item.types.find(t => /^(image\/(png|jpeg|gif|webp)|video\/(mp4|quicktime))$/.test(t));
+  if (!type) throw new MediaError('clipboardEmpty');
+  const blob = await item.getType(type);
+  if (blob.size > MAX_BYTES) throw new MediaError('tooLarge');
+  return verifiedFile(blob);
+}
+
+async function verifiedFile(blob) {
+  const [mime, ext] = await identify(blob);
+  return { blob: blob.slice(0, blob.size, mime), name: `Cloudload-${Date.now()}.${ext}` };
+}
+
 export async function download(raw, { signal, onProgress } = {}) {
   checkAbort(signal);
   const url = parseLink(raw);
@@ -141,10 +190,9 @@ export async function download(raw, { signal, onProgress } = {}) {
     }
     if (!received) throw new MediaError('empty');
     if (total !== null && received !== total) throw new MediaError('incomplete');
-    const file = new Blob(chunks);
-    const [mime, ext] = await identify(file);
+    const file = await verifiedFile(new Blob(chunks));
     checkAbort(signal);
-    return { blob: file.slice(0, file.size, mime), name: `Cloudload-${Date.now()}.${ext}` };
+    return file;
   } catch (error) {
     reader?.cancel().catch(() => {});
     checkAbort(signal);

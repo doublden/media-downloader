@@ -4,7 +4,7 @@
 
 ## Русский
 
-### Тестовая версия 0.1.0
+### Тестовая версия 0.1.1
 
 [Открыть Cloudload](https://doublden.github.io/media-downloader/) · [Пример прямой ссылки на PNG](https://doublden.github.io/media-downloader/icons/512.png)
 
@@ -12,7 +12,9 @@
 2. Для своей загрузки скопируй прямую HTTPS-ссылку на фото или видео и нажми на пузырь. При отказе в доступе к буферу вставь ссылку вручную.
 3. Открой папку справа. Выбери файл и нажми «Сохранить файл» или, если доступно, «Поделиться». Для установки на iPhone используй в Safari меню «Поделиться» → «На экран “Домой”».
 
-Поддерживаются JPG, PNG, GIF, WebP, MP4 и MOV до 100 МБ. Сторонний сервер должен разрешать чтение ответа из браузера (CORS). **Ссылки на страницы Instagram и YouTube пока не поддерживаются.** Цели ниже описывают дальнейшее развитие.
+Поддерживаются JPG, PNG, GIF, WebP, MP4 и MOV до 100 МБ. Сторонний сервер должен разрешать чтение ответа из браузера (CORS). **Скачивание по ссылке со страниц Instagram и YouTube пока недоступно.**
+
+Cloudload локально распознаёт посты, карусели, Stories и Reels. Ссылка не отправляется сторонним загрузчикам. Переход в Instagram происходит только по кнопке. Если в буфере уже есть само фото или видео, кнопка «Вставить файл» позволяет сохранить его в Cloudload. Доступные форматы зависят от браузера. Скопированная ссылка не содержит самого файла. Цели ниже описывают дальнейшее развитие.
 
 Браузер обращается к источнику напрямую, без авторизации. Адреса загрузок в историю приложения не записываются. Файлы хранятся в IndexedDB текущего браузера, очистка данных сайта удалит эти копии. При нехватке места доступно сохранение на устройство сразу после загрузки.
 
@@ -63,7 +65,7 @@
 
 ## English
 
-### Test release 0.1.0
+### Test release 0.1.1
 
 [Open Cloudload](https://doublden.github.io/media-downloader/) · [Sample PNG link](https://doublden.github.io/media-downloader/icons/512.png)
 
@@ -71,7 +73,9 @@
 2. Copy a direct HTTPS link to a photo or video and tap the bubble. Paste manually if prompted.
 3. Select a file in Downloads to save or share it. On iPhone, open Safari’s Share menu and select Add to Home Screen to install the web app.
 
-JPG, PNG, GIF, WebP, MP4 and MOV files up to 100 MB are supported. External hosts must allow browser access via CORS. **Instagram and YouTube page links are not supported yet.** The concept below describes longer-term goals.
+JPG, PNG, GIF, WebP, MP4 and MOV files up to 100 MB are supported. External hosts must allow browser access via CORS. **Automatic downloads from Instagram and YouTube pages are unavailable.**
+
+Cloudload recognizes Instagram posts, carousels, Stories and Reels locally. It does not forward links to third-party downloaders. Only the Open in Instagram button opens the original link. If your clipboard already contains an image or video rather than a link, Paste file can import it on supported browsers. The concept below describes longer-term goals.
 
 The browser contacts the source directly without credentials. Download links are not stored in app history. Local files are kept in IndexedDB and can be lost when site data is cleared. Save a separate copy on your device.
 
