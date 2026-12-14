@@ -1,0 +1,21 @@
+import { createServer } from 'node:https';
+import { existsSync, readFileSync } from 'node:fs';
+import { isIPv4 } from 'node:net';
+import { serve } from '../server/http.mjs';
+import { publicApp } from '../server/public.mjs';
+import { privateApp } from '../server/access.mjs';
+import { gateway } from '../server/gateway.mjs';
+
+const read = name => readFileSync('/run/cloudload/' + name, 'utf8');
+const ip = read('ipv4').trim();
+if (!isIPv4(ip)) throw new Error('Expected IPv4');
+const origin = 'https://' + ip;
+const isPublic = existsSync(new URL('./public.enabled', import.meta.url));
+const tls = () => ({ cert:read('fullchain.pem'), key:read('privkey.pem'), minVersion:'TLSv1.2' });
+const server = createServer(tls());
+server.maxConnections = 48;
+server.setTimeout(90000, socket => socket.destroy());
+const handle = gateway({origin});
+serve(server, origin, isPublic ? publicApp({handle}) : privateApp({origin, code:read('code').trim(), handle}));
+process.on('SIGHUP', () => server.setSecureContext(tls()));
+server.listen(8443, '0.0.0.0', () => console.log('Cloudload HTTPS ready'));

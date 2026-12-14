@@ -120,13 +120,16 @@ main {
 p { margin: 0 }
 #message { text-wrap: balance; font-weight: 550 }
 .detail, .brand { margin-top: 10px; color: var(--muted); font-size: .9rem; text-wrap: pretty }
-#amount { font-variant-numeric: tabular-nums }
+#percent, #amount { font-variant-numeric: tabular-nums }
+#percent:not(:empty) { font-size: 1.35rem; margin-top: 8px; font-weight: 600 }
+
+#message { overflow-wrap: anywhere }
 #meter { margin-top: 12px; width: 78%; height: 8px; accent-color: var(--blue) }
 #manual, .actions { margin-top: 14px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap }
 input, .primary, .pill { padding: 11px 18px; border-radius: 28px }
 input, .pill { background: var(--face); border: 1px solid var(--line) }
 input { min-width: 130px; flex: 1 }
-.primary, #share[hidden] + .pill { background: var(--blue); color: white; border-color: transparent }
+.primary { background: var(--blue); color: white; border-color: transparent }
 .quiet, .close, .row { color: var(--link) }
 dialog {
   border: 1px solid var(--line); background: var(--panel); color: var(--ink);
@@ -182,4 +185,19 @@ li .detail { display: block; margin-top: 3px; font-weight: 400 }
   body.active main { flex-direction: row; justify-content: center; gap: 6vw; padding: 68px 7vw 18px }
   body.active { --size: min(44svh, 31vw) }
   body.active #feedback { width: 45vw; margin: 0 }
+}
+
+.close { border-radius: 24px; padding: 0 10px; margin-right: -8px; flex-shrink: 0 }
+dialog.pointer-open .close:focus { outline: none }
+#files li { padding: 0 6px; margin: 0 -6px }
+#files li.selected { background: var(--sea); border-radius: 16px; box-shadow: inset 3px 0 var(--link) }
+#files button:first-child { min-width: 0; border-radius: 12px; padding-inline: 6px }
+#files li.selected button:first-child { color: var(--link); font-weight: 600 }
+#listNote, #summary { overflow-wrap: anywhere }
+#historyCopy { margin-top: 10px; color: var(--link) }
+#batch:empty, #shareHint:empty { display: none }
+#export:disabled { opacity: .65 }
+@media (max-width: 370px) {
+  .bar { gap: 4px }
+  h1 { font-size: 1.18rem }
 }

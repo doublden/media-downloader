@@ -51,9 +51,27 @@ export function addFile({ name, blob }) {
   });
 }
 
+// A prior download may contain only slide 02. Check the whole prefix before
+// writing slide 01. This looks up one metadata key without reading any blobs.
+export async function hasGroup(prefix) {
+  const range = IDBKeyRange.bound(prefix + '-', prefix + '-\uffff');
+  return (await transact('metadata', 'readonly', tx =>
+    tx.objectStore('metadata').getKey(range))) !== undefined;
+}
+
 export async function listFiles() {
   const entries = await transact('metadata', 'readonly', tx => tx.objectStore('metadata').getAll());
-  return entries.sort((a, b) => b.date - a.date);
+  // Latest batches first. Keep numbered slides in publication order even
+  // after a reload. Legacy names are standalone records and never rewritten.
+  const groups = new Map();
+  for (const entry of entries.sort((a, b) => b.date - a.date)) {
+    const match = /^(post-[a-z0-9_.]+-cloudload-\d+)-\d{2}\.[a-z0-9]+$/i.exec(entry.name);
+    const key = match?.[1] ?? entry.name;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(entry);
+  }
+  return Array.from(groups.values()).flatMap(group =>
+    group.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 }
 
 export async function readFile(name) {

@@ -1,7 +1,9 @@
+import { identifyExtra, extraExtensions } from './extra-media.js';
+
 // This version holds the finished file locally; never buffer unbounded input.
 export const MAX_BYTES = 100_000_000;
 
-class MediaError extends Error {
+export class MediaError extends Error {
   constructor(code, status) {
     super(code);
     this.code = code;
@@ -28,8 +30,7 @@ function safeURL(raw) {
   return url;
 }
 
-// Only offer navigation for known public permalink shapes. Never pass a share
-// token, tracking query or URL supplied by a redirect to an external handler.
+// Only recognized permalink shapes may reach the local resolver. Drop tracking parameters.
 export function instagramLink(raw) {
   const url = safeURL(raw);
   const host = url.hostname.replace(/\.+$/, '');
@@ -41,6 +42,8 @@ export function instagramLink(raw) {
   if (story && story[1].toLowerCase() !== 'highlights') {
     return { kind: 'story', href: base + 'stories/' + story[1] + '/' + story[2] + '/' };
   }
+  const share = /^\/share\/(?:(p|reel)\/)?([A-Za-z0-9_-]{1,16})\/?$/.exec(path);
+  if (share) return { kind: share[1] === 'reel' ? 'reel' : 'post', href: base + 'share/' + share[2] + '/' };
   if (!post) return null;
   const type = post[1] === 'reels' ? 'reel' : post[1];
   const link = new URL(type + '/' + post[2] + '/', base);
@@ -117,6 +120,8 @@ async function identify(blob) {
     if (blob.size < 26 || view.getUint32(4, true) + 8 !== blob.size) throw new MediaError('incomplete');
     return ['image/webp', 'webp'];
   }
+  const extra = await identifyExtra(blob);
+  if (extra) return extra;
   if (ascii(head, 4, 4) === 'ftyp' && view.getUint32(0) >= 16) {
     const brand = ascii(head, 8, 4);
     if (/^(isom|iso[2-9]|mp4[12]|avc1|M4V |qt  )$/.test(brand)) {
@@ -127,7 +132,7 @@ async function identify(blob) {
   throw new MediaError('format');
 }
 
-function checkAbort(signal) {
+export function checkAbort(signal) {
   if (signal?.aborted) throw new DOMException('Cancelled', 'AbortError');
 }
 
@@ -150,15 +155,15 @@ export async function clipboardMedia(items) {
 
 async function verifiedFile(blob) {
   const [mime, ext] = await identify(blob);
-  return { blob: blob.slice(0, blob.size, mime), name: `Cloudload-${Date.now()}.${ext}` };
+  return { blob: blob.slice(0, blob.size, mime), name: mediaName({ kind: mime.startsWith('audio/') ? 'audio' : mime.startsWith('video/') ? 'video' : 'post', ext }) };
 }
 
-export async function download(raw, { signal, onProgress } = {}) {
+export async function download(raw, { signal, onProgress, request = fetch } = {}) {
   checkAbort(signal);
   const url = parseLink(raw);
   let reader, received = 0;
   try {
-    const response = await fetch(url, {
+    const response = await request(url, {
       signal, mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store'
     });
     reader = response.body?.getReader();
@@ -167,7 +172,7 @@ export async function download(raw, { signal, onProgress } = {}) {
     if (response.status === 206 || response.headers.has('content-range')) throw new MediaError('incomplete');
     if (!reader) throw new MediaError('empty');
     const type = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
-    if (type && !/^(image\/|video\/|application\/octet-stream$)/.test(type)) throw new MediaError('format');
+    if (type && !/^(image\/|video\/|audio\/|application\/(?:ogg|octet-stream)$)/.test(type)) throw new MediaError('format');
 
     // fetch decodes transfer encodings; encoded lengths cannot measure decoded progress.
     const encoding = response.headers.get('content-encoding');
@@ -201,4 +206,20 @@ export async function download(raw, { signal, onProgress } = {}) {
   } finally {
     reader?.releaseLock();
   }
+}
+
+// Keep decimal IDs as strings. A shortcode, a signed URL and a ticket are not IDs.
+export function numericId(value) {
+  if (typeof value === 'string' && /^[1-9][0-9]{0,23}$/.test(value)) return value;
+  const words = crypto.getRandomValues(new Uint32Array(2));
+  return String((BigInt(words[0]) << 32n) + BigInt(words[1]) + 1n);
+}
+
+export function mediaName({ kind, author, id, slide, ext }) {
+  if (!['reels','post','video','stories','shorts','audio'].includes(kind) ||
+      !['jpg','png','gif','webp','mp4','mov',...extraExtensions].includes(ext)) throw new MediaError('format');
+  const handle = typeof author === 'string' && /^[a-z0-9_](?:[a-z0-9_.]{0,28}[a-z0-9_])?$/i.test(author)
+    && !author.includes('..') ? author : 'unknown';
+  const suffix = Number.isInteger(slide) && slide >= 1 && slide <= 99 ? '-' + String(slide).padStart(2, '0') : '';
+  return kind + '-' + handle + '-cloudload-' + numericId(id) + suffix + '.' + ext;
 }

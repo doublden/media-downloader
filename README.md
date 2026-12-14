@@ -1,90 +1,72 @@
-# Cloudload
+# Cloudload · 0.2.0-dev.3
 
-[Русский](#русский) · [English](#english) · [v0.1.1](https://github.com/doublden/media-downloader/releases/tag/v0.1.1)
+[Русский](#русский) · [English](#english) · [Mac & iPhone](LOCAL.md) · [v0.1.1](https://github.com/doublden/media-downloader/releases/tag/v0.1.1)
 
 ## Русский
 
-**[0.2.0-dev.2 · серверная сборка](CHANGELOG.md#русский)** — 14 декабря 2026 года подтверждена загрузка по ссылке Instagram на Mac и в Safari на iPhone. На Mac также сохранены все 15 фотографий одной карусели.
+**Локальная тестовая сборка.** На [VPS](VPS.md) остаётся dev.2. В этой рабочей копии открой `Test-dev.3.command` для совместной проверки на Mac и iPhone. Нужна та же сеть Wi-Fi и ранее настроенный сертификат. Для отдельного теста площадок на Mac см. [Test-Sources.command](LOCAL.md#русский). Для чистой установки см. [инструкцию](LOCAL.md#русский).
 
-### Версия 0.1.1 на GitHub Pages
+Папка справа открывает **Историю загрузок**. Нажми на имя, чтобы повторно экспортировать локальный оригинал. Файл выделится, история останется открытой. Удаление из истории убирает только копию Cloudload. Имя `post-unknown-cloudload-123456789-02.jpg` обозначает второй слайд. Если подтверждённого ника нет, используется `unknown`.
 
-[Открыть Cloudload](https://doublden.github.io/media-downloader/) · [Пример PNG](https://doublden.github.io/media-downloader/icons/512.png) · [История изменений](CHANGELOG.md#русский)
+Локальная версия для Mac и iPhone. Скопируй ссылку на разрешённую публикацию Instagram, открой Cloudload и нажми пузырь. Если браузер не дал доступ к буферу, выбери «Настройки» → «Ввести ссылку вручную». На [GitHub Pages](https://doublden.github.io/media-downloader/) остаётся версия 0.1.1 без Cobalt.
 
-Cloudload — бесплатное веб-приложение для сохранения фото и видео на телефоне или компьютере. Работает без регистрации, подписок и рекламы. **Тестовая версия 0.1.1 от 14 декабря 2026 года скачивает файлы по прямым HTTPS-ссылкам.**
+Запусти `./start.command` из каталога проекта. Когда появится адрес, открой [Cloudload на Mac](http://127.0.0.1:8765/). Остановка — `Ctrl+C`. Если приложение уже работает на Mac, открой `iPhone.command` в Finder. Для проверки на телефоне см. [инструкцию по HTTPS и Wi-Fi](LOCAL.md#русский).
 
-| Что ты вставляешь | Что произойдёт |
+| Что вставить | Результат проверки на Mac |
 | --- | --- |
-| Прямая ссылка на JPG, PNG, GIF, WebP, MP4 или MOV | Cloudload скачает файл до 100 МБ, если сайт разрешает браузеру прочитать ответ через CORS. |
-| Ссылка на пост, карусель, Story или Reel в Instagram | Cloudload распознает ссылку локально и предложит открыть публикацию. Автоматическое скачивание пока недоступно. |
-| Скопированное фото или видео | После распознавания ссылки Instagram нажми «Вставить файл». Нужны сам файл в буфере и поддержка его формата браузером. |
-| Ссылка на страницу YouTube или Shorts | Загрузка пока не поддерживается. |
+| Публичный Reel | Оба MP4 получены и декодированы со звуком. Для первого проверен повторный экспорт из истории. |
+| Карусель с фото | 15 из 15 JPG проверены по SHA-256 в ZIP. Проверены порядок в истории после перезагрузки и отдельный второй слайд. |
+| Пост с фото или видео | Реализована обработка одиночного файла. Результаты для отдельных ссылок см. в [журнале](CHANGELOG.md#русский). |
+| Story | Распознаётся локально, скачивание недоступно. [Сравнение библиотек](STORIES.md#русский). |
+| TikTok, YouTube и Shorts | Подключены к своему API. Проверены ссылки и обработка тестовых файлов. Загрузка реального ролика с этих площадок пока не подтверждена. |
+| Другие источники | [21 обработчик и статус проверок](SOURCES.md#русский). |
+| Прямая HTTPS-ссылка | JPG, PNG, GIF, WebP, MP4, MOV, WebM, MP3, M4A или Opus до 100 МБ, если источник разрешает чтение через CORS. |
 
-### Быстрая проверка
+Только для файлов, которые разрешено скачивать. Доступность публикации сама по себе не подтверждает разрешение автора. Cloudload передаёт нормализованный адрес публикации твоему Cobalt на Mac. Внешние загрузчики и учётные данные Instagram не нужны. Обычные прямые ссылки браузер открывает сам.
 
-1. Открой настройки слева вверху и выбери «Тестовая загрузка». В папке справа появится PNG с иконкой Cloudload.
-2. Скопируй прямую ссылку на разрешённый файл и нажми на пузырь. Если браузер запретит доступ к буферу, вставь ссылку вручную.
-3. Открой готовый файл в папке. Нажми «Сохранить файл» или «Поделиться», если браузер предлагает этот вариант.
+На Mac отдельный файл скачивается автоматически, карусель выгружается одним ZIP. На iPhone приложение передаёт поддерживаемый набор в системное меню. Если оно не открылось автоматически, нажми «Скачать файл» или «Скачать файлы». При ограничениях на передачу набора доступен ZIP. Сохранение в «Фото» требует выбора в iOS. На iPhone владелец подтвердил загрузку через просмотр в браузере. Изменение экспорта после этого сообщения ещё не проверено на устройстве.
 
-На iPhone открой Cloudload в Safari и выбери «Поделиться» → «На экран „Домой“». Проверка установки и экспорта на физическом iPhone [ещё предстоит](https://github.com/doublden/media-downloader/issues/2).
+Файлы хранятся в IndexedDB браузера для конкретного адреса. Очистка данных сайта удалит локальную историю. [Проверка хранения](PRIVACY-CHECK.md#русский).
 
-### Где хранятся файлы
-
-Браузер запрашивает файл у источника напрямую. Cloudload не передаёт ссылки сторонним загрузчикам и не записывает их в историю приложения. Файлы хранятся в IndexedDB текущего браузера. Очистка данных сайта удалит эти копии. Важные файлы сохрани на устройство отдельно. Если браузеру не хватает места, приложение предложит сохранить файл сразу.
-
-### Разработка версии 0.1.1
-
-Код приложения находится в `docs/`. Сборка и установка пакетов не требуются. GitHub Pages публикует каталог `/docs` ветки `main`. Команды для локального запуска и тестов приведены [ниже](#local-development).
-
-[Решения по проекту](PROJECT.md#русский) · [Задачи](TASKS.md#русский) · [Проверки Instagram](https://github.com/doublden/media-downloader/issues/1)
-
----
+[Архитектура](PROJECT.md#русский) · [Задачи](TASKS.md#русский) · [Проверки и ограничения](CHANGELOG.md#русский)
 
 ## English
 
-**[0.2.0-dev.2 · server build](CHANGELOG.md#english)** — Instagram link downloads were confirmed on Mac and in Safari on iPhone on 14 December 2026. The Mac also saved all 15 photos from one carousel.
+**Local test build.** The [VPS](VPS.md) still runs dev.2. For a combined test on this Mac and iPhone, open `Test-dev.3.command` on the Mac. Both devices must be on the same Wi-Fi network with the local certificate already set up. For an isolated source test on Mac use [Test-Sources.command](LOCAL.md#english). See the [setup guide](LOCAL.md#english) for a fresh install.
 
-### Version 0.1.1 on GitHub Pages
+The folder opens **Download history**. Tap a filename to export the local original again. The row stays selected and the history remains open. Deleting an entry removes only the Cloudload copy. For example, `post-unknown-cloudload-123456789-02.jpg` is the second slide. An unverified author is recorded as `unknown`.
 
-[Open Cloudload](https://doublden.github.io/media-downloader/) · [Sample PNG](https://doublden.github.io/media-downloader/icons/512.png) · [Changelog](CHANGELOG.md#english)
+Local build for Mac and iPhone. Copy a permitted Instagram link, open Cloudload and tap the bubble. If clipboard access is denied, use **Settings → Enter link manually**. [GitHub Pages](https://doublden.github.io/media-downloader/) still runs version 0.1.1 without Cobalt.
 
-Cloudload is a free web app for saving photos and videos on a phone or computer. No accounts, subscriptions or ads. **Test release 0.1.1, dated 14 December 2026, downloads files from direct HTTPS links.**
+Run `./start.command` from the checkout. When the address appears, open [Cloudload on Mac](http://127.0.0.1:8765/). Press `Ctrl+C` to stop. If the app is already running on Mac, open `iPhone.command` in Finder. See the [HTTPS and Wi-Fi guide](LOCAL.md#english) for iPhone.
 
-| Input | What happens |
+| Input | Mac verification |
 | --- | --- |
-| Direct JPG, PNG, GIF, WebP, MP4 or MOV link | Cloudload downloads files up to 100 MB if the host allows the browser to read the response via CORS. |
-| Instagram post, carousel, Story or Reel link | Cloudload recognizes the link locally and offers to open the post. Automatic downloads are unavailable. |
-| Copied image or video | After Cloudload recognizes an Instagram link, select **Paste file**. The clipboard must contain the media itself in a format the browser supports. |
-| YouTube video or Shorts page | Downloads are not supported yet. |
+| Public Reel | Both MP4s downloaded and decoded with audio. Repeat export from history verified on the first file. |
+| Photo carousel | All 15 JPGs in the ZIP matched their SHA-256 checksums. Verified history order after reload and a separate second slide. |
+| Photo or video post | Single-file handling implemented. See the [test log](CHANGELOG.md#english) for individual permalink coverage. |
+| Story | Detected locally. Download unavailable. See [library comparison](STORIES.md#english). |
+| TikTok, YouTube and Shorts | Connected to the local API. Link parsing and fixture transfers passed. Live video downloads from these sites remain unverified. |
+| Other sources | [21 handlers and test status](SOURCES.md#english). |
+| Direct HTTPS URL | JPG, PNG, GIF, WebP, MP4, MOV, WebM, MP3, M4A or Opus up to 100 MB when the host permits CORS. |
 
-### Quick check
+Only download media you have permission to save. A public link alone does not establish the creator’s permission. Cloudload sends a normalized permalink to your own Cobalt on the Mac. No external downloading service or Instagram account credentials are needed. Direct URLs are fetched by the browser.
 
-1. Open Settings at the top left and select **Test download**. A PNG of the Cloudload icon should appear in Downloads at the top right.
-2. Copy a direct link to a file you have permission to download and tap the bubble. Paste manually if the browser denies clipboard access.
-3. Select the file in Downloads. Choose **Save file** or **Share** if available.
+On Mac, a single file downloads automatically and a carousel downloads as one ZIP. On iPhone, the app sends supported sets to the share sheet. If it does not open automatically, tap **Download file** or **Download files**. ZIP is available if the set cannot be shared. Saving to Photos requires a choice in iOS. The owner reported a successful iPhone download via browser preview. The subsequent share fix still needs a physical retest.
 
-On iPhone, open Cloudload in Safari and choose **Share** → **Add to Home Screen**. Installation and export on a physical iPhone [still need testing](https://github.com/doublden/media-downloader/issues/2).
+Files live in this browser’s IndexedDB for the current origin. Clearing site data removes local history. See [storage checks](PRIVACY-CHECK.md#english).
 
-### Where files are stored
-
-The browser requests files directly from the source. Cloudload does not send links to third-party downloaders or keep them in app history. Files are stored in the current browser’s IndexedDB. Clearing site data removes these copies. Save important files separately on your device. If browser storage is full, Cloudload offers immediate export.
-
-### Development for 0.1.1
-
-The app lives in `docs/` and requires no build or package installation. GitHub Pages serves `/docs` from `main`.
-
-[Project decisions](PROJECT.md#english) · [Tasks](TASKS.md#english) · [Instagram tests](https://github.com/doublden/media-downloader/issues/1)
-
----
+[Architecture](PROJECT.md#english) · [Tasks](TASKS.md#english) · [Tests and limits](CHANGELOG.md#english)
 
 ## Local development
 
-**Локальный запуск / Local preview** · Python 3 · [http://127.0.0.1:8000/](http://127.0.0.1:8000/)
+Node.js 22+ · Node.js 24 tested · [Cobalt API 11.7.1](https://github.com/imputnet/cobalt/tree/a636575b09de1fc55d9b8cd98cac88f5f2f16b42/api) · [AGPL-3.0](https://github.com/imputnet/cobalt/blob/a636575b09de1fc55d9b8cd98cac88f5f2f16b42/api/LICENSE)
 
 ```sh
-python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
+./start.command
+# Ctrl+C
+./start.command --lan auto
 ```
-
-**Автоматические тесты / Automated tests** · Node.js 20+
 
 ```sh
 node --test tests/*.test.mjs

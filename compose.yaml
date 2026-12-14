@@ -1,0 +1,15 @@
+name: cloudload-local
+services:
+  cobalt:
+    image: ghcr.io/imputnet/cobalt:11
+    init: true
+    read_only: true
+    restart: "no"
+    ports:
+      - "127.0.0.1:9000:9000"
+    environment:
+      API_URL: http://127.0.0.1:9000/
+      CORS_WILDCARD: "0"
+      CORS_URL: http://127.0.0.1:8765
+      TUNNEL_LIFESPAN: "600"
+      DISABLED_SERVICES: "${CLOUDLOAD_DISABLED:-}"

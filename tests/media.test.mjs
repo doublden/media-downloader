@@ -70,7 +70,7 @@ test('counts real chunks, keeps signed URLs out of file names and does not send 
   assert.deepEqual(events, [[0, png.length], [3, png.length], [png.length, png.length]]);
   assert.deepEqual(Buffer.from(await blob.arrayBuffer()), png);
   assert.equal(blob.type, 'image/png');
-  assert.match(name, /^Cloudload-\d+\.png$/);
+  assert.match(name, /^post-unknown-cloudload-\d+\.png$/);
 });
 
 test('standalone launch and PNG downloads stay under the Pages project path', async t => {

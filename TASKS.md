@@ -1,29 +1,54 @@
 # Cloudload · Задачи / Tasks
 
-[Русский](#русский) · [English](#english) · 2026-12-14
+[Русский](#русский) · [English](#english) · [Проверки / Test log](CHANGELOG.md) · [Mac + iPhone](LOCAL.md)
 
 ## Русский
 
-### Рабочая сборка 0.2.0-dev.2
+### dev.3 · дополнительные площадки и экспорт
 
-[Результаты от 14 декабря 2026](CHANGELOG.md#русский) относятся к серверной сборке. Код в `main` и сайт на GitHub Pages остаются на [v0.1.1](https://github.com/doublden/media-downloader/releases/tag/v0.1.1). Разработку серверной версии продолжать в локальной ветке `feature/0.2.0-cobalt`.
+- [x] Проверить список сервисов локального Cobalt и доступность всех 17 ресурсов оболочки. Сверить 52 варианта ссылок с парсером всех 20 дополнительных площадок.
+- [x] Обработать TikTok, Shorts, обычные YouTube-ссылки и треки через общий шлюз. На подготовленных ответах проверить видео, фото, аудио, названия и остановку при ограничениях.
+- [x] Прогнать два Reel и 15 фотографий повторно. Проверить 17 контрольных сумм. Проверить отказ обеих Stories без cookies.
+- [x] Разделить Web Share и явное скачивание через браузер. Автоматическими тестами подтвердить отсутствие перехода к просмотру при отказе.
+- [ ] После сообщения владельца о предпросмотре проверить обновлённый экспорт без просмотра в Safari и установленной PWA отдельно. Убедиться, что iOS действительно сохранила файлы.
+- [ ] Подтвердить реальные загрузки TikTok, YouTube, Shorts и остальных площадок только на разрешённых примерах и разрешённым способом. [Текущая матрица](SOURCES.md#русский).
+- [ ] Для Stories вернуться к реализации, когда появится документированный доступ. Аккаунт, учётные данные Instagram и обход ограничений не используются.
 
-- [x] Получить по ссылкам два MP4 через собственный Cobalt без входа в Instagram. Проверить на Mac сохранение, экспорт и декодирование видео и звука.
-- [x] Загрузить на Mac все 15 фото одной карусели, проверить выбор слайда и сохранность файлов после перезагрузки.
-- [x] Развернуть приложение на VPS, проверить HTTPS, доступ без кода и получение файлов при закрытом внешнем доступе к Cobalt.
-- [x] Исправить запрос к серверу и подтвердить загрузку по ссылке в Safari на физическом iPhone.
+### 0.2.0-dev.3 · 14 декабря 2026
 
-### Следующие проверки
+- [x] Сохранить dev.2 и отдельную локальную ветку. [Откат](PROJECT.md#русский).
+- [x] На Mac проверить буфер, ручной ввод, два MP4 с аудио, карусель из 15 JPG, выбор слайда 02, имена, порядок и содержимое ZIP.
+- [x] Проверить повторный экспорт из открытой истории, сохранность записей после перезагрузки, оба языка и фокус кнопки «Готово» в двух темах на Mac.
+- [x] В автоматических тестах проверить старую запись, удаление, отмену, частичный сбой, смешанную выдачу, ограничение места, отказ в доступе к буферу и вызов системного экспорта.
+- [x] Сравнить [варианты получения Stories](STORIES.md#русский). Скачивание не включено.
+- [ ] На физическом iPhone пройти [сценарий Safari и PWA](LOCAL.md#русский). Сверить число фото, звук видео, сохранение отдельного слайда, повторный экспорт, историю после перезапуска, обе темы и фокус.
+- [ ] Проверить на отдельных разрешённых публикациях одиночное фото, обычный видеопост и смешанную карусель. Проверить переоткрытие старой истории на том же адресе после перехода с dev.2.
+- [ ] Согласовать с владельцем обновление VPS. На хосте выполнить [проверку Docker](PRIVACY-CHECK.md#русский) до и после серии передач, включая отмену и ошибку. Не публиковать данные пользователей или содержимое журналов.
 
-1. **[Instagram №1](https://github.com/doublden/media-downloader/issues/1) · Разработка.** Проверить отдельно фотопост, обычную видеопубликацию и смешанную карусель. Для каждого примера проверить файл, прогресс, отмену и повторную загрузку. Stories остаются недоступны без входа.
-2. **[Safari №2](https://github.com/doublden/media-downloader/issues/2) · Разработка.** Проверить на iPhone повторное открытие MP4 после перезагрузки, экспорт в «Фото» и «Файлы», отказ в доступе к буферу и запуск с экрана «Домой».
-3. **VPS · Разработка.** Проверить первое автоматическое продление сертификата и доступность HTTPS после него.
+### VPS · dev.2
 
-### Остальные задачи
+- [x] Открыть приложение без кода, оставить Cobalt внутри контейнеров, проверить MP4 после перезагрузки страницы.
 
-- [ ] **03 — Дизайн.** Перед переносом согласованного оформления сверить локальный пакет с текущей версией приложения. Публикацию согласовать отдельно.
-- [ ] **01 — Управление проектом.** Вернуться к обычным видео YouTube и Shorts после проверки Instagram.
-- [ ] **01 — Управление проектом.** Выбрать лицензию и уточнить требования к конфиденциальности перед широким выпуском.
+- [x] Подготовить [установку](VPS.md), ограничить доступ и проверить веб-обработчики.
+- [x] Подтвердить установку, доверенную цепочку HTTPS и скачивание файлов с IP сервера.
+- [x] Воспроизвести отказ при Origin: null и проверить исправление на тестовом файле.
+- [x] Подтвердить загрузку по ссылке в Safari на физическом iPhone после установки dev.2.
+- [ ] Проверить сохранность MP4 на iPhone после перезагрузки страницы.
+- [ ] На iPhone открыть реальный MP4 и экспортировать его через «Поделиться».
+
+### 0.2.0 · исходный план dev.1–2
+
+- [x] **02 — Разработка.** Создать `feature/0.2.0-cobalt` от `v0.1.1`. Сохранить предыдущую версию на Pages.
+- [x] **02 — Разработка.** Установить собственный Cobalt, проверить API на Mac, сохранить оба разрешённых Reels и 15 фотографий. Повторно открыть папку и экспортировать выбранные файлы. [Задача №1](https://github.com/doublden/media-downloader/issues/1) остаётся открытой для проверки остальных форматов.
+- [x] Проверить текущий слайд, ошибку отсутствующего слайда и отсутствие доступа к Story. Сохранить честную индикацию прогресса. Проверить в автоматических тестах обрыв, отмену и отсутствие размера.
+- [ ] **02 — Разработка.** Подтвердить на отдельных разрешённых ссылках одиночный фотопост, обычную видеопубликацию и смешанную карусель с фото и видео.
+- [ ] **02 — Разработка.** [Задача №2](https://github.com/doublden/media-downloader/issues/2). В Safari на физическом iPhone проверить доверенный HTTPS, ввод кода, вставку и отказ в доступе, сохранение в «Фото» и «Файлы», повторное открытие и запуск с домашнего экрана.
+- [ ] **01 — Управление проектом.** Для Stories оставить ручной импорт файла от автора. Вернуться к автозагрузке при появлении подходящего способа без привязки аккаунта.
+- [ ] **02 — Разработка.** Проверять YouTube и Shorts отдельно от Instagram. Успехом считать только проверенный файл. Переход к другим источникам согласовать отдельно.
+- [ ] **03 — Дизайн.** Сохранить текущий временный дизайн до отдельного согласования.
+- [ ] **01 — Управление проектом.** Пересмотреть лицензию и конфиденциальность перед распространением. Не публиковать локальную ветку без разрешения.
+
+**Критерий приёмки на Mac выполнен.** После копирования обычной ссылки и нажатия на пузырь файл получен через собственный Cobalt, сохранён в Cloudload, экспортирован и проверен. Успех отдельных примеров не гарантирует доступность всех открытых аккаунтов.
 
 ### Выполнено к v0.1.1
 
@@ -34,30 +59,53 @@
 
 Обновлять статус по результатам проверки. В открытых задачах указывать ответственного и следующий проверяемый результат.
 
----
-
 ## English
 
-### Working build 0.2.0-dev.2
+### dev.3 · additional services and export
 
-The [14 December 2026 results](CHANGELOG.md#english) cover the server build. The application code in `main` and the site on GitHub Pages remain at [v0.1.1](https://github.com/doublden/media-downloader/releases/tag/v0.1.1). Continue server development on the local `feature/0.2.0-cobalt` branch.
+- [x] Verify the services reported by the local instance and all 17 shell assets. Match 52 URL forms with the parser across the 20 new services.
+- [x] Route TikTok, Shorts, YouTube watch links and audio through the shared gateway. Check fixture video, photos, audio, naming and restricted responses.
+- [x] Recheck the two Reels and 15 photos against all 17 previous hashes. Confirm both Story requests are rejected without cookies.
+- [x] Separate Web Share from the explicit browser fallback. Verify that rejected share requests do not open a preview in automated tests.
+- [ ] Following the owner’s report of a browser preview, retest the updated export separately in Safari and the installed Home Screen app. Confirm that iOS actually saved the files.
+- [ ] Verify live TikTok, YouTube, Shorts and other downloads with permitted examples and authorized methods. See the [current matrix](SOURCES.md#english).
+- [ ] Revisit Stories once a documented access path exists. No Instagram account, credentials or access workarounds are in use.
 
-- [x] Download two MP4s through self-hosted Cobalt without Instagram login. Verify storage, export and decoding of video and audio on Mac.
-- [x] Download all 15 photos from one carousel on Mac. Check individual slide selection and persistence after reload.
-- [x] Deploy to a VPS. Verify HTTPS, access without a code and file retrieval while keeping Cobalt internal.
-- [x] Update the API request and confirm a successful download from a link in Safari on a physical iPhone.
+### 0.2.0-dev.3 · 14 December 2026
 
-### Next checks
+- [x] Preserve dev.2 and create a separate local branch. See [rollback](PROJECT.md#english).
+- [x] Verify clipboard and manual input on Mac, two MP4s with audio, 15 JPGs, slide 02, filenames, ZIP order and contents.
+- [x] Verify repeat export with history still open, persistence across reload, both languages and Done focus in both themes on Mac.
+- [x] Cover a legacy entry, deletion, cancellation, partial failure, mixed results, quota, clipboard denial and share calls in automated tests.
+- [x] Compare [Story sources](STORIES.md#english). Downloads remain disabled.
+- [ ] Run [Safari and Home Screen tests](LOCAL.md#english) on a physical iPhone. Verify Photos count, video audio, separate slide, repeat export, history after restart, both themes and focus.
+- [ ] Test a standalone photo, a regular video post and a mixed carousel with permitted links. Check actual legacy history on the same origin after upgrading from dev.2.
+- [ ] Obtain owner approval before updating the VPS. Run [Docker checks](PRIVACY-CHECK.md#english) on the host before and after several transfers, including cancellation and an error. Keep personal data and raw logs private.
 
-1. **[Instagram #1](https://github.com/doublden/media-downloader/issues/1) · Development.** Test a standalone photo, regular video post and mixed carousel separately. Verify file contents, progress, cancellation and retry for each. Stories remain unavailable without login.
-2. **[Safari #2](https://github.com/doublden/media-downloader/issues/2) · Development.** On iPhone, reopen an MP4 after reload, export to Photos and Files, check clipboard denial and launch from the Home Screen.
-3. **VPS · Development.** Verify the first automatic certificate renewal and HTTPS availability afterwards.
+### VPS · dev.2
 
-### Other tasks
+- [x] Allow anonymous use, keep Cobalt internal and confirm MP4 storage after a page reload.
 
-- [ ] **03 — Design.** Check the local design package against the current app before integration. Get separate approval for publication.
-- [ ] **01 — Project management.** Revisit YouTube videos and Shorts after evaluating Instagram.
-- [ ] **01 — Project management.** Choose a license and review privacy requirements before wider distribution.
+- [x] Prepare [deployment](VPS.md), limit access and test request handling.
+- [x] Confirm installation, HTTPS trust and actual downloads from the VPS IP.
+- [x] Reproduce rejection of Origin: null and verify the fix using a test file.
+- [x] Confirm a successful download from a link in Safari on a physical iPhone with dev.2.
+- [ ] Check MP4 persistence on iPhone after reload.
+- [ ] Play a real MP4 on iPhone and export it using Share.
+
+### 0.2.0 · original dev.1–2 plan
+
+- [x] **02 — Development.** Branch `feature/0.2.0-cobalt` from `v0.1.1`. Keep the previous version on Pages.
+- [x] **02 — Development.** Install self-hosted Cobalt, verify the API on Mac and save both permitted Reels and all 15 photos. Reopen Downloads and export selected files. [Issue #1](https://github.com/doublden/media-downloader/issues/1) remains open for other formats.
+- [x] Test a selected slide, a missing slide and unavailable Story. Show measured progress. Cover truncation, cancellation and unknown lengths in automated tests.
+- [ ] **02 — Development.** Verify a standalone photo post, a regular video post and a mixed-media carousel on separate permitted links.
+- [ ] **02 — Development.** [Issue #2](https://github.com/doublden/media-downloader/issues/2). On a physical iPhone check trusted HTTPS, pairing, paste permission and denial, Photos and Files export, reopening and Home Screen launch.
+- [ ] **01 — Project management.** Keep manual import of creator-provided Story files. Revisit automation if a suitable account-free method becomes available.
+- [ ] **02 — Development.** Test YouTube and Shorts independently of Instagram. Count only verified media files as successful. Get separate approval for other sources.
+- [ ] **03 — Design.** Keep the temporary design until separate approval.
+- [ ] **01 — Project management.** Review license and privacy before distribution. Do not publish this local branch without approval.
+
+**Mac acceptance criterion met.** After copying a permalink and tapping the bubble, Cloudload obtained the file through self-hosted Cobalt, stored it, exported it and verified its content. Successful examples do not guarantee every public account will work.
 
 ### Completed by v0.1.1
 

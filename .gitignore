@@ -8,3 +8,8 @@ build/
 node_modules/
 generated_images/
 design-prototype/
+
+.local/
+*.pem
+*.key
+*.crt
