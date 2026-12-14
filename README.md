@@ -4,6 +4,10 @@
 
 ## Русский
 
+**[0.2.0-dev.2 · серверная сборка](CHANGELOG.md#русский)** — 14 декабря 2026 года подтверждена загрузка по ссылке Instagram на Mac и в Safari на iPhone. На Mac также сохранены все 15 фотографий одной карусели.
+
+### Версия 0.1.1 на GitHub Pages
+
 [Открыть Cloudload](https://doublden.github.io/media-downloader/) · [Пример PNG](https://doublden.github.io/media-downloader/icons/512.png) · [История изменений](CHANGELOG.md#русский)
 
 Cloudload — бесплатное веб-приложение для сохранения фото и видео на телефоне или компьютере. Работает без регистрации, подписок и рекламы. **Тестовая версия 0.1.1 от 14 декабря 2026 года скачивает файлы по прямым HTTPS-ссылкам.**
@@ -27,15 +31,19 @@ Cloudload — бесплатное веб-приложение для сохра
 
 Браузер запрашивает файл у источника напрямую. Cloudload не передаёт ссылки сторонним загрузчикам и не записывает их в историю приложения. Файлы хранятся в IndexedDB текущего браузера. Очистка данных сайта удалит эти копии. Важные файлы сохрани на устройство отдельно. Если браузеру не хватает места, приложение предложит сохранить файл сразу.
 
-### Разработка
+### Разработка версии 0.1.1
 
 Код приложения находится в `docs/`. Сборка и установка пакетов не требуются. GitHub Pages публикует каталог `/docs` ветки `main`. Команды для локального запуска и тестов приведены [ниже](#local-development).
 
-[Решения по проекту](PROJECT.md#русский) · [Задачи](TASKS.md#русский) · [Главная задача следующей версии](https://github.com/doublden/media-downloader/issues/1)
+[Решения по проекту](PROJECT.md#русский) · [Задачи](TASKS.md#русский) · [Проверки Instagram](https://github.com/doublden/media-downloader/issues/1)
 
 ---
 
 ## English
+
+**[0.2.0-dev.2 · server build](CHANGELOG.md#english)** — Instagram link downloads were confirmed on Mac and in Safari on iPhone on 14 December 2026. The Mac also saved all 15 photos from one carousel.
+
+### Version 0.1.1 on GitHub Pages
 
 [Open Cloudload](https://doublden.github.io/media-downloader/) · [Sample PNG](https://doublden.github.io/media-downloader/icons/512.png) · [Changelog](CHANGELOG.md#english)
 
@@ -60,11 +68,11 @@ On iPhone, open Cloudload in Safari and choose **Share** → **Add to Home Scree
 
 The browser requests files directly from the source. Cloudload does not send links to third-party downloaders or keep them in app history. Files are stored in the current browser’s IndexedDB. Clearing site data removes these copies. Save important files separately on your device. If browser storage is full, Cloudload offers immediate export.
 
-### Development
+### Development for 0.1.1
 
 The app lives in `docs/` and requires no build or package installation. GitHub Pages serves `/docs` from `main`.
 
-[Project decisions](PROJECT.md#english) · [Tasks](TASKS.md#english) · [Next release priority](https://github.com/doublden/media-downloader/issues/1)
+[Project decisions](PROJECT.md#english) · [Tasks](TASKS.md#english) · [Instagram tests](https://github.com/doublden/media-downloader/issues/1)
 
 ---
 

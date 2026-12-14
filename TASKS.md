@@ -4,15 +4,20 @@
 
 ## Русский
 
-### С чего начать следующую версию
+### Рабочая сборка 0.2.0-dev.2
 
-Базовая версия — [v0.1.1](https://github.com/doublden/media-downloader/releases/tag/v0.1.1). Перед изменениями сверить актуальную ветку `main` с тегом и запустить [тесты](README.md#local-development). Номер следующей версии пока не назначен.
+[Результаты от 14 декабря 2026](CHANGELOG.md#русский) относятся к серверной сборке. Код в `main` и сайт на GitHub Pages остаются на [v0.1.1](https://github.com/doublden/media-downloader/releases/tag/v0.1.1). Разработку серверной версии продолжать в локальной ветке `feature/0.2.0-cobalt`.
 
-1. **[Задача №1 · Instagram](https://github.com/doublden/media-downloader/issues/1) — 02, разработка.** На одном публичном Reel проверить, можно ли получить разрешённый медиафайл без входа и внешних загрузчиков. Сначала проверить локальный вариант. Собственный модуль на Mac рассматривать, если он решает конкретное ограничение. Если способа нет, записать причину до изменения интерфейса.
-2. Повторить проверку для активной Story, фотопоста, видеопоста и выбранного слайда карусели. Зафиксировать результаты отдельно для каждого типа. Для успешных случаев проверить содержимое файла, прогресс, отмену, сохранение и повторное открытие.
-3. **[Задача №2 · Safari на iPhone](https://github.com/doublden/media-downloader/issues/2) — 02, разработка.** На физическом устройстве проверить установку, чтение буфера и отказ в доступе, загрузку PNG и MP4, сохранение в «Файлы» и меню «Поделиться». Проверку v0.1.1 можно проводить независимо от задачи №1.
+- [x] Получить по ссылкам два MP4 через собственный Cobalt без входа в Instagram. Проверить на Mac сохранение, экспорт и декодирование видео и звука.
+- [x] Загрузить на Mac все 15 фото одной карусели, проверить выбор слайда и сохранность файлов после перезагрузки.
+- [x] Развернуть приложение на VPS, проверить HTTPS, доступ без кода и получение файлов при закрытом внешнем доступе к Cobalt.
+- [x] Исправить запрос к серверу и подтвердить загрузку по ссылке в Safari на физическом iPhone.
 
-**Критерий готовности Instagram** — после вставки ссылки и нажатия на пузырь выбранное фото или видео сохраняется в Cloudload и открывается после перезапуска. Распознавание адреса, переход в Instagram, миниатюра и ручная вставка файла не засчитываются.
+### Следующие проверки
+
+1. **[Instagram №1](https://github.com/doublden/media-downloader/issues/1) · Разработка.** Проверить отдельно фотопост, обычную видеопубликацию и смешанную карусель. Для каждого примера проверить файл, прогресс, отмену и повторную загрузку. Stories остаются недоступны без входа.
+2. **[Safari №2](https://github.com/doublden/media-downloader/issues/2) · Разработка.** Проверить на iPhone повторное открытие MP4 после перезагрузки, экспорт в «Фото» и «Файлы», отказ в доступе к буферу и запуск с экрана «Домой».
+3. **VPS · Разработка.** Проверить первое автоматическое продление сертификата и доступность HTTPS после него.
 
 ### Остальные задачи
 
@@ -33,15 +38,20 @@
 
 ## English
 
-### Where to start the next version
+### Working build 0.2.0-dev.2
 
-Start from [v0.1.1](https://github.com/doublden/media-downloader/releases/tag/v0.1.1). Compare the current `main` with the tag and run the [tests](README.md#local-development) before making changes. The next version number is open.
+The [14 December 2026 results](CHANGELOG.md#english) cover the server build. The application code in `main` and the site on GitHub Pages remain at [v0.1.1](https://github.com/doublden/media-downloader/releases/tag/v0.1.1). Continue server development on the local `feature/0.2.0-cobalt` branch.
 
-1. **[Issue #1 · Instagram](https://github.com/doublden/media-downloader/issues/1) — 02, development.** Test one public Reel to determine whether an authorized media file is accessible without signing in or using an external downloader. Try local processing first. Consider a self-hosted Mac module if it addresses a specific limitation. If blocked, document the reason before changing the interface.
-2. Repeat for a live Story, photo post, video post and selected carousel slide. Record each outcome separately. For successful cases, verify the file contents, progress, cancellation, storage and reopening.
-3. **[Issue #2 · iPhone Safari](https://github.com/doublden/media-downloader/issues/2) — 02, development.** Test installation, clipboard permission and denial, PNG and MP4 transfers, Save to Files and Share on a physical device. Testing v0.1.1 can proceed independently of issue #1.
+- [x] Download two MP4s through self-hosted Cobalt without Instagram login. Verify storage, export and decoding of video and audio on Mac.
+- [x] Download all 15 photos from one carousel on Mac. Check individual slide selection and persistence after reload.
+- [x] Deploy to a VPS. Verify HTTPS, access without a code and file retrieval while keeping Cobalt internal.
+- [x] Update the API request and confirm a successful download from a link in Safari on a physical iPhone.
 
-**Instagram acceptance criteria** — after pasting a link and tapping the bubble, the intended photo or video is saved in Cloudload and opens after relaunch. Recognizing the link, opening Instagram, displaying a preview or pasting a file manually does not qualify.
+### Next checks
+
+1. **[Instagram #1](https://github.com/doublden/media-downloader/issues/1) · Development.** Test a standalone photo, regular video post and mixed carousel separately. Verify file contents, progress, cancellation and retry for each. Stories remain unavailable without login.
+2. **[Safari #2](https://github.com/doublden/media-downloader/issues/2) · Development.** On iPhone, reopen an MP4 after reload, export to Photos and Files, check clipboard denial and launch from the Home Screen.
+3. **VPS · Development.** Verify the first automatic certificate renewal and HTTPS availability afterwards.
 
 ### Other tasks
 
