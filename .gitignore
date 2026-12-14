@@ -5,3 +5,6 @@
 build/
 *.jks
 *.keystore
+node_modules/
+generated_images/
+design-prototype/

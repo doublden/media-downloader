@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#eff6ff" id="theme-color">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Cloudload">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https:; img-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Cloudload</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/apple.png">
+  <link rel="icon" href="./icons/192.png">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header>
+    <button class="icon" id="preferences" aria-label="Настройки" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.7 4 .5-2h3.6l.5 2 1.9.8 1.8-1 2.3 2.3-1 1.8.8 1.9 1.9.5v3.4l-1.9.5-.8 1.9 1 1.8-2.3 2.3-1.8-1-1.9.8-.5 2h-3.6l-.5-2-1.9-.8-1.8 1-2.3-2.3 1-1.8-.8-1.9-1.9-.5v-3.4l1.9-.5.8-1.9-1-1.8L6 3.8l1.8 1Z"/><circle cx="12" cy="12" r="3.4"/></svg>
+    </button>
+    <button class="icon" id="folder" aria-label="Загрузки" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7V6a2.5 2.5 0 0 1 2.5-2.5h4l2.7 2.8h8.3A2.5 2.5 0 0 1 22 8.8v9A2.5 2.5 0 0 1 19.5 20h-15A2.5 2.5 0 0 1 2 17.5Z"/><path d="M2 9.5h20"/></svg>
+    </button>
+  </header>
+  <main>
+    <button id="bubble" disabled>
+      <span class="glass" aria-hidden="true"></span>
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v17m-7-7 7 7 7-7M5 21v3a4 4 0 0 0 4 4h14a4 4 0 0 0 4-4v-3"/></svg>
+      <span id="action">Вставить ссылку</span>
+    </button>
+    <section id="feedback" hidden>
+      <p id="message" role="status"></p>
+      <div id="transfer" hidden>
+        <progress id="meter" max="100" aria-label="Прогресс"></progress>
+        <p class="detail" id="amount"></p>
+        <button id="cancel" class="quiet" data-i="cancel"></button>
+      </div>
+      <form id="manual" hidden>
+        <input id="url" required inputmode="url" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="Ссылка" placeholder="https://…">
+        <button class="primary" data-i="get"></button>
+      </form>
+      <div id="result" hidden>
+        <p class="detail" id="summary"></p>
+        <div class="actions">
+          <button class="primary" id="share" data-i="share"></button>
+          <a class="pill" id="export" data-i="save" download></a>
+        </div>
+        <p class="detail" id="shareHint" role="status"></p>
+      </div>
+    </section>
+    <noscript>Cloudload requires JavaScript. Включи JavaScript.</noscript>
+  </main>
+  <dialog id="settings" aria-labelledby="settingsTitle">
+    <div class="bar"><h1 id="settingsTitle" data-i="settings"></h1><button class="close" data-i="done"></button></div>
+    <label><span data-i="language"></span><select id="language"><option value="ru">Русский</option><option value="en">English</option></select></label>
+    <label><span data-i="theme"></span><select id="theme"><option value="system" data-i="system"></option><option value="light" data-i="light"></option><option value="dark" data-i="dark"></option></select></label>
+    <button id="enter" class="row" data-i="enter"></button>
+    <button id="sample" class="row" data-i="sample"></button>
+    <p class="detail" data-i="supported"></p>
+    <p class="detail" data-i="retention"></p>
+    <p class="brand">Cloudload 0.1.0</p>
+  </dialog>
+  <dialog id="downloads" aria-labelledby="listTitle">
+    <div class="bar"><h1 id="listTitle" data-i="downloads"></h1><button class="close" data-i="done"></button></div>
+    <p id="listNote" class="detail" role="status"></p>
+    <ul id="files"></ul>
+  </dialog>
+</body>
+</html>

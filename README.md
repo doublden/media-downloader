@@ -4,6 +4,18 @@
 
 ## Русский
 
+### Тестовая версия 0.1.0
+
+[Открыть Cloudload](https://doublden.github.io/media-downloader/) · [Пример прямой ссылки на PNG](https://doublden.github.io/media-downloader/icons/512.png)
+
+1. Открой приложение в Safari. В настройках нажми «Тестовая загрузка». Приложение скачает свою иконку через тот же загрузчик, что используется для любых файлов.
+2. Для своей загрузки скопируй прямую HTTPS-ссылку на фото или видео и нажми на пузырь. При отказе в доступе к буферу вставь ссылку вручную.
+3. Открой папку справа. Выбери файл и нажми «Сохранить файл» или, если доступно, «Поделиться». Для установки на iPhone используй в Safari меню «Поделиться» → «На экран “Домой”».
+
+Поддерживаются JPG, PNG, GIF, WebP, MP4 и MOV до 100 МБ. Сторонний сервер должен разрешать чтение ответа из браузера (CORS). **Ссылки на страницы Instagram и YouTube пока не поддерживаются.** Цели ниже описывают дальнейшее развитие.
+
+Браузер обращается к источнику напрямую, без авторизации. Адреса загрузок в историю приложения не записываются. Файлы хранятся в IndexedDB текущего браузера, очистка данных сайта удалит эти копии. При нехватке места доступно сохранение на устройство сразу после загрузки.
+
 ### Концепция
 
 **Cloudload** — бесплатное минималистичное веб-приложение с открытым исходным кодом для сохранения фотографий и видео по ссылке на телефон или компьютер. Первая версия ориентирована на Safari на iPhone и Mac и публикуется через GitHub Pages. Сразу предусматривается адаптивность для мобильных и настольных экранов, включая iPhone Duo.
@@ -20,7 +32,7 @@
 
 Сохраняются ранее согласованные русский и английский языки интерфейса, светлая и тёмная темы.
 
-### Функционал первой версии
+### Целевой сценарий
 
 1. Пользователь копирует ссылку на медиа.
 2. Открывает Cloudload и нажимает на пузырь.
@@ -45,11 +57,23 @@
 
 ### Статус
 
-Концепция и требования формируются. Код приложения ещё не разрабатывается. Технологический стек не утверждён.
+Статическое веб-приложение в `docs/`, без сборки и внешних зависимостей. Для локальной проверки запусти `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` и открой `http://127.0.0.1:8000/`. Тесты на Node.js 20+ запускаются командой `node --test tests/*.test.mjs`.
 
 ---
 
 ## English
+
+### Test release 0.1.0
+
+[Open Cloudload](https://doublden.github.io/media-downloader/) · [Sample PNG link](https://doublden.github.io/media-downloader/icons/512.png)
+
+1. Open Settings and select **Test download**. The app downloads its own icon using the regular download path.
+2. Copy a direct HTTPS link to a photo or video and tap the bubble. Paste manually if prompted.
+3. Select a file in Downloads to save or share it. On iPhone, open Safari’s Share menu and select Add to Home Screen to install the web app.
+
+JPG, PNG, GIF, WebP, MP4 and MOV files up to 100 MB are supported. External hosts must allow browser access via CORS. **Instagram and YouTube page links are not supported yet.** The concept below describes longer-term goals.
+
+The browser contacts the source directly without credentials. Download links are not stored in app history. Local files are kept in IndexedDB and can be lost when site data is cleared. Save a separate copy on your device.
 
 ### Concept
 
@@ -67,7 +91,7 @@ During downloading, a percentage progress indicator and a line showing downloade
 
 The previously agreed Russian and English interface languages and light and dark themes remain part of the concept.
 
-### Initial release functionality
+### Target workflow
 
 1. The user copies a media link.
 2. They open Cloudload and tap or click the bubble.
@@ -92,4 +116,4 @@ The first stage is a GitHub-hosted web application only; native App Store and Go
 
 ### Status
 
-Concept and requirements are being defined. Application coding has not started. The technology stack has not been approved.
+Buildless HTML, CSS and JavaScript in `docs/`. Run `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` and open `http://127.0.0.1:8000/`. Run tests with `node --test tests/*.test.mjs` (Node.js 20+). GitHub Pages uses the `main` branch and the `/docs` directory.
