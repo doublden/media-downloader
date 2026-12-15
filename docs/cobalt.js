@@ -59,9 +59,10 @@ export function sourceClient({ origin = location.origin, request = fetch, askPin
           ((type === 'video' || publication.kind === 'reel' || publication.service === 'youtube' ||
             (publication.kind === 'video' && items.length === 1 && type !== 'photo')) && !video) ||
           (type === 'photo' && video)) throw new MediaError('wrongMedia');
-      const kind = instagram ? (publication.kind === 'reel' ? 'reels' : 'post') :
+      const youtubeKind = publication.service === 'youtube' && ['shorts', 'video'].includes(items[0].kind) ? items[0].kind : null;
+      const kind = youtubeKind || (instagram ? (publication.kind === 'reel' ? 'reels' : 'post') :
         audio ? 'audio' : publication.kind === 'shorts' ? 'shorts' :
-        video && items.length === 1 ? 'video' : 'post';
+        video && items.length === 1 ? 'video' : 'post');
       file.name = mediaName({ kind, author: items[0].author, id: postId,
         slide: slide || (items.length > 1 ? i + 1 : 0), ext: file.name.split('.').pop() });
       return file;

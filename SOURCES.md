@@ -4,6 +4,15 @@
 
 ## Русский
 
+### YouTube и Shorts · тестовая сборка, 15 декабря 2026
+
+Ссылка YouTube служит идентификатором, а файл отдаёт его издатель. Превью содержит два проверенных сопоставления:
+
+- [Our Oceans from Space](https://www.youtube.com/watch?v=v3dO7PhYas4) → [исходник NASA SVS](https://svs.gsfc.nasa.gov/14567/), горизонтальный WebM.
+- [SpaceBack: Sounding Rockets, 1970](https://www.youtube.com/shorts/POXABc-baq8) → [исходник NASA SVS](https://svs.gsfc.nasa.gov/14278/), вертикальный WebM.
+
+Источник: NASA Goddard Space Flight Center. Публикации разрешено скачивать целиком; условия повторного использования музыки и отдельных кадров указаны на страницах NASA. Для неизвестных ID приложение предлагает вставить прямую ссылку издателя. Плейлисты, извлечение файлов из YouTube, аккаунты и обход ограничений не используются. Действует лимит 100 МБ на файл.
+
 ### Что сработало 14 декабря 2026
 
 | Источник | Что было проверено | Что остаётся |
@@ -25,6 +34,10 @@
 4. Если нужна авторизация, контент ограничен или защищён, остановись. Не предоставляй сессионные данные. Используй разрешённый оригинал от автора или встроенную функцию площадки.
 
 ## English
+
+### YouTube and Shorts · preview, December 15, 2026
+
+The YouTube link identifies an item; its publisher serves the file. The preview maps [Our Oceans from Space](https://www.youtube.com/watch?v=v3dO7PhYas4) to the [NASA SVS horizontal WebM](https://svs.gsfc.nasa.gov/14567/) and [SpaceBack: Sounding Rockets, 1970](https://www.youtube.com/shorts/POXABc-baq8) to the [NASA SVS vertical WebM](https://svs.gsfc.nasa.gov/14278/). Credit: NASA Goddard Space Flight Center. The complete works may be downloaded; consult the NASA pages for restrictions on reusing footage and music separately. Other IDs require a creator-provided direct file link. No YouTube extraction, accounts, or bypasses. The 100 MB per-file limit remains.
 
 ### Evidence on 14 December 2026
 

@@ -9,6 +9,7 @@ import { receive } from '../docs/batch.js';
 
 const origin='https://app.test';
 const mp4=await readFile(new URL('fixtures/blue.mp4',import.meta.url));
+const webm=Buffer.from('1a45dfa3874282847765626d18538067a91654ae6b97ae95d781018381018685565f565039e086b08110ba81101f43b67588a386810000800102','hex');
 const png=await readFile(new URL('../docs/icons/192.png',import.meta.url));
 const tunnel='http://127.0.0.1:9000/tunnel?id=signed-test';
 const single={status:'tunnel',url:tunnel};
@@ -41,24 +42,43 @@ test('single clipboard link in a caption works, arbitrary hidden URLs and two li
   assert.equal(publicationLink('https://example.org/clip.mp4'),null);
 });
 
-test('watch, youtu.be and Shorts keep the right ID through both parsers and use a local tunnel',async()=>{
-  const {read,requests,files}=fixtures(single);
-  const short='https://www.youtube.com/shorts/A-BC_D12345';
-  for(const link of [yt,'https://youtu.be/A-BC_D12345?si=omit',short+'?feature=share']) {
+test('watch, youtu.be and Shorts resolve only an exact publisher-approved original',async()=>{
+  const {read,requests,files}=fixtures(single,'video/webm',webm);
+  const oceans='https://www.youtube.com/watch?v=v3dO7PhYas4';
+  for(const link of [oceans,'https://youtu.be/v3dO7PhYas4?si=omit']) {
     const f=await read(link);
-    assert.match(f.name,link.includes('/shorts/') ? /^shorts-unknown-cloudload-\d+\.mp4$/ : /^video-unknown-cloudload-\d+\.mp4$/);
-    assert.deepEqual(Buffer.from(await f.blob.arrayBuffer()),mp4);
-    assert.equal(requests.at(-1).url,link.includes('/shorts/') ? short : yt);
-    assert.equal(requests.at(-1).alwaysProxy,true);
-    assert.equal(requests.at(-1).youtubeVideoContainer,'mp4');
-    assert.equal(requests.at(-1).youtubeVideoCodec,'h264');
-    assert.equal(requests.at(-1).localProcessing,'disabled');
-    assert.equal(files.at(-1),tunnel);
+    assert.match(f.name,/^video-nasagoddard-cloudload-\d+\.webm$/);
+    assert.deepEqual(Buffer.from(await f.blob.arrayBuffer()),webm);
+    assert.equal(files.at(-1),'https://svs.gsfc.nasa.gov/vis/a010000/a014500/a014567/Earth_Day_FINAL_CUT_041124.webm');
   }
-  await assert.rejects(fixtures(single,'image/png',png).read(yt),{code:'wrongMedia'});
+  await assert.rejects(read(yt),{code:'youtubeOriginalUnavailable'});
+  assert.equal(requests.length,0);
+  assert.equal(files.length,2);
+  await assert.rejects(fixtures(single,'image/png',png).read(oceans),{code:'format'});
+  const nasa='https://www.youtube.com/shorts/POXABc-baq8';
+  const clip = fixtures(single,'video/webm',webm);
+  for(const link of [nasa+'?feature=share','https://youtu.be/POXABc-baq8']) {
+    const f = await clip.read(link);
+    assert.match(f.name,/^shorts-nasagoddard-cloudload-\d+\.webm$/);
+    assert.equal(clip.files.at(-1),'https://svs.gsfc.nasa.gov/vis/a010000/a014200/a014278/Walllops_1970_Final_YouTube.webm');
+  }
+  assert.equal(clip.requests.length,0);
   const b=fixtures(single);
   await b.read('https://www.bilibili.com/video/av123?p=2&t=34');
   assert.match(b.requests[0].url,/\?p=2$/);
+});
+
+test('the publisher route rejects redirects and oversized responses without another request',async()=>{
+  for (const [response, error] of [
+    [()=>Response.redirect('https://different.example/video.webm'), 'protocol'],
+    [()=>new Response(webm,{headers:{'Content-Type':'video/webm','Content-Length':'100000001'}}), 'tooLarge']
+  ]) {
+    let calls=0;
+    const resolver=createCobalt({request:async()=>{calls++;return response();}});
+    const [ticket]=await resolver.resolve('https://www.youtube.com/shorts/POXABc-baq8',ctrl());
+    await assert.rejects(resolver.open(ticket.id,ctrl()),{message:error});
+    assert.equal(calls,1);
+  }
 });
 
 test('TikTok short links, trusted adapter metadata, mismatch and photo mode',async()=>{
@@ -92,7 +112,7 @@ test('audio is restricted to audio routes, verified by bytes and named by actual
     assert.equal(file.blob.type,'audio/mpeg');
     assert.equal(fixture.requests.at(-1).audioFormat,'mp3');
   }
-  await assert.rejects(fixture.read(yt),{code:'format'});
+  await assert.rejects(fixture.read('https://www.youtube.com/watch?v=v3dO7PhYas4'),{code:'format'});
   await assert.rejects(fixtures(single,'application/octet-stream',bytes).read(tt),{code:'wrongMedia'});
   await assert.rejects(fixtures(single,'application/octet-stream',png).read('https://soundcloud.com/a/b'),{code:'wrongMedia'});
 });
@@ -100,13 +120,13 @@ test('audio is restricted to audio routes, verified by bytes and named by actual
 test('new sites cannot use a return URL as a proxy and never retry restricted sources',async()=>{
   for(const url of ['https://other.test/media','https://s.cdninstagram.com/video.mp4','http://127.0.0.1:9000/private']){
     const result=fixtures({status:'redirect',url});
-    await assert.rejects(result.read(yt),{code:'protocol'});
+    await assert.rejects(result.read(tt),{code:'protocol'});
     assert.equal(result.files.length,0);
   }
   for(const [suffix,code] of [['youtube.drm','restricted'],['youtube.login','restricted'],['content.video.region','restricted'],
     ['youtube.no_session_tokens','sourceUnavailable'],['service.disabled','disabled'],['link.invalid','source']]){
     const result=fixtures({status:'error',error:{code:'error.api.'+suffix}});
-    await assert.rejects(result.read(yt),{code});
+    await assert.rejects(result.read(tt),{code});
     assert.equal(result.requests.length,1);
     assert.equal(result.files.length,0);
   }

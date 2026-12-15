@@ -2,6 +2,15 @@ import { randomBytes } from 'node:crypto';
 import { MAX_BYTES } from '../docs/media.js';
 import { publicationLink } from '../docs/links.js';
 
+// Exact permalink IDs matched to downloadable copies published by the creators.
+// See SOURCES.md for attribution and rights. Do not fetch or scrape YouTube.
+const videoOriginals = new Map([
+  ['v3dO7PhYas4', { kind:'video', author:'nasagoddard', mime:'video/webm',
+    href:'https://svs.gsfc.nasa.gov/vis/a010000/a014500/a014567/Earth_Day_FINAL_CUT_041124.webm' }],
+  ['POXABc-baq8', { kind:'shorts', author:'nasagoddard', mime:'video/webm',
+    href:'https://svs.gsfc.nasa.gov/vis/a010000/a014200/a014278/Walllops_1970_Final_YouTube.webm' }]
+]);
+
 export function endpoint(raw = process.env.COBALT_API_URL || 'http://127.0.0.1:9000/') {
   const url = new URL(raw);
   if (!['127.0.0.1', '[::1]', 'localhost'].includes(url.hostname) ||
@@ -82,6 +91,16 @@ export function createCobalt({ api = endpoint(), request = fetch, now = Date.now
     catch { throw new Fault(options.signal.aborted ? 'timeout' : 'offline'); }
   }
 
+  function issue(items, publication, source) {
+    expire();
+    if (tickets.size + items.length > 100) throw new Fault('rate', 429);
+    return items.map(({ target, type, exactMime }) => {
+      const id = randomBytes(18).toString('hex');
+      tickets.set(id, { target, service: publication.service, exactMime, audio: type === 'audio', exp: now() + 10 * 60_000 });
+      return { id, type, ...source };
+    });
+  }
+
   async function resolve(input, abort) {
     let publication;
     try { publication = publicationLink(input); } catch (e) {
@@ -90,12 +109,15 @@ export function createCobalt({ api = endpoint(), request = fetch, now = Date.now
     if (!publication) throw new Fault('instagram', 400);
     if (publication.kind === 'story') throw new Fault('story', 422);
     const url = new URL(publication.href);
+    if (publication.service === 'youtube') {
+      const original = videoOriginals.get(url.searchParams.get('v') ?? url.pathname.split('/').at(-1));
+      if (!original) throw new Fault('youtubeOriginalUnavailable', 422);
+      return issue([{target:new URL(original.href), type:'video', exactMime:original.mime}], publication,
+        {author:original.author, kind:original.kind});
+    }
     const slide = publication.service === 'instagram' ? Number(url.searchParams.get('img_index')) : 0;
     url.searchParams.delete('img_index');
     const options = { url: url.href, alwaysProxy: true, localProcessing: 'disabled', downloadMode: 'auto' };
-    if (publication.service === 'youtube') {
-      Object.assign(options, { videoQuality:'720', youtubeVideoContainer:'mp4', youtubeVideoCodec:'h264' });
-    }
     if (['soundcloud','newgrounds'].includes(publication.service)) options.audioFormat = 'mp3';
     const signal = AbortSignal.any([abort, AbortSignal.timeout(45_000)]);
     const response = await query(api, {
@@ -120,13 +142,7 @@ export function createCobalt({ api = endpoint(), request = fetch, now = Date.now
     const items = select(data, publication, slide).map(item => ({
       target: mediaTarget(item.url, api, publication.service), type: item.type
     }));
-    expire();
-    if (tickets.size + items.length > 100) throw new Fault('rate', 429);
-    return items.map(({ target, type }) => {
-      const id = randomBytes(18).toString('hex');
-      tickets.set(id, { target, service: publication.service, audio: type === 'audio', exp: now() + 10 * 60_000 });
-      return { id, type, ...source };
-    });
+    return issue(items, publication, source);
   }
 
   async function open(id, abort) {
@@ -140,6 +156,7 @@ export function createCobalt({ api = endpoint(), request = fetch, now = Date.now
       const r = await query(url, { signal, headers: { 'Accept-Encoding': 'identity' } });
       if ([301,302,303,307,308].includes(r.status)) {
         await r.body?.cancel();
+        if (ticket.exactMime) throw new Fault('protocol');
         const location = r.headers.get('location');
         if (!location) throw new Fault('protocol');
         url = mediaTarget(new URL(location, url), api, ticket.service);
@@ -153,9 +170,10 @@ export function createCobalt({ api = endpoint(), request = fetch, now = Date.now
       if (!r.ok) reject(failure(r.status));
       if (!r.body) reject(new Fault('empty'));
       const type = r.headers.get('content-type')?.split(';')[0].trim().toLowerCase() || 'application/octet-stream';
+      if (ticket.exactMime && type !== ticket.exactMime && type !== 'application/octet-stream') reject(new Fault('format'));
       const accepted = ticket.audio ? /^(audio\/|application\/(?:ogg|octet-stream)$)/ : /^(image\/|video\/|application\/octet-stream$)/;
       if (!accepted.test(type)) reject(new Fault('format'));
-      const headers = new Headers({ 'Content-Type': type });
+      const headers = new Headers({ 'Content-Type': ticket.exactMime ?? type });
       const length = r.headers.get('content-length');
       if (/^\d+$/.test(length) && (!r.headers.has('content-encoding') || r.headers.get('content-encoding') === 'identity')) {
         if (Number(length) > MAX_BYTES) reject(new Fault('tooLarge', 413));
