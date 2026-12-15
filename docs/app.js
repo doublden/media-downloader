@@ -10,7 +10,7 @@ const el = id => document.getElementById(id);
 const settings = el('settings'), folder = el('downloads');
 const scheme = matchMedia('(prefers-color-scheme: dark)');
 const apple = touchApple();
-let running = false, controller, current, message, statusCode, lastProgress;
+let running = false, controller, current, message, failedCount, lastProgress;
 let language, t, igNote, selection, exporting = false;
 const resolvePublication = sourceClient({ askPin: () => prompt(t.pinPrompt) });
 
@@ -55,7 +55,7 @@ function render() {
   el('meter').setAttribute('aria-label', t.progress);
   el('url').setAttribute('aria-label', t.url);
   el('action').textContent = running ? t.busy : t.paste;
-  el('message').textContent = (t[message] || '') + (statusCode ? ' ' + statusCode : '');
+  el('message').textContent = (t[message] || '') + (failedCount > 1 ? ' 0/' + failedCount : '');
   if (lastProgress) progress(lastProgress);
   if (current) {
     const { files, saved, bytes, count, payload, hint, fallback, failure } = current;
@@ -81,9 +81,9 @@ function render() {
   for (const id of ['export','share','fallback']) el(id).disabled = exporting;
 }
 
-function show(view, key, code) {
+function show(view, key, count) {
   message = key;
-  statusCode = code;
+  failedCount = count;
   lastProgress = null;
   el('feedback').hidden = !key;
   if (view !== 'instagram') el('igOpen').removeAttribute('href');
@@ -97,9 +97,9 @@ function reason(error, stage) {
   return Object.hasOwn(t, error.code) && error.code !== 'network' ? error.code : stage;
 }
 
-function manual(key = 'manual', code) {
+function manual(key = 'manual') {
   current = null;
-  show('manual', key, code);
+  show('manual', key);
   if (!settings.open) el('url').focus({ preventScroll: true });
 }
 
@@ -196,11 +196,10 @@ async function start(raw) {
     running = false;
     if (error.name === 'AbortError') return show(null, 'stopped');
     const key = reason(error, stage);
-    const code = /^(?:HTTP )?\d{3}$/.test(error.status) ? error.status : '';
-    if (!publication) return manual(key, code);
+    if (!publication) return manual(key);
     el('igOpen').href = publication.href;
     el('igOpen').dataset.i = publication.service === 'instagram' ? 'igOpen' : 'sourceOpen';
-    show('instagram', key, count > 1 ? '0/' + count : code);
+    show('instagram', key, count);
   } finally {
     controller = null;
   }

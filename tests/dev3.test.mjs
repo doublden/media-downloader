@@ -151,7 +151,8 @@ test('large batches let go of saved blobs, desktop zip fallback reads originals 
 test('no engine name in either locale or settings, download labels, unchanged database v1',async()=>{
   const asset = name=>readFile(new URL('../docs/'+name,import.meta.url),'utf8');
   const html=await asset('index.html');
-  assert.doesNotMatch(html+JSON.stringify(strings),/cobalt/i);
+  assert.doesNotMatch(html+await asset('manifest.webmanifest')+JSON.stringify(strings),/cobalt|кобальт/i);
+  assert.doesNotMatch(await asset('app.js'),/error\.status|statusCode/);
   for(const match of html.matchAll(/data-i="(\w+)"/g))for(const t of Object.values(strings))assert.ok(t[match[1]]);
   assert.deepEqual([strings.ru.downloads,strings.en.downloads],['История загрузок','Download history']);
   assert.deepEqual([strings.ru.save,strings.ru.saveMany,strings.en.save,strings.en.saveMany],

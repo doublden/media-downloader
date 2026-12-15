@@ -4,6 +4,13 @@
 
 ## Русский
 
+### 0.2.0-dev.3 · выпуск для тестирования · 15 декабря 2026
+
+- На VPS заново скачаны три Reels (MP4) и все 15 JPEG карусели. Три ссылки Stories в анонимной проверке вернули `error.api.link.unsupported`; поддержка не включена.
+- В закрытом превью получены полностью два файла по сопоставленным ссылкам YouTube: вертикальный WebM 12 118 329 байт и горизонтальный WebM 53 049 501 байт. Байтами делится издатель, NASA SVS. Неизвестный ID возвращает понятную ошибку. [Примеры и ограничения](SOURCES.md#русский).
+- Из интерфейса исключены название движка, ссылки на него и сырые коды ошибок в обоих языках. Модуль работает на сервере. История остаётся в прежней базе браузера.
+- Установщик обновляет приложение на том же HTTPS-адресе, сохраняет предыдущий каталог и выполняет автоматический откат при сбое запуска. Физический iPhone и сохранение WebM в «Фото» ещё нужно проверить. GitHub Pages не меняется.
+
 ### 0.2.0-dev.3 · расширение источников · 14 декабря 2026
 
 - **Статус** — ветка для тестирования. На VPS остаётся dev.2, на Pages остаётся v0.1.1. [Предыдущая опубликованная запись](https://github.com/doublden/media-downloader/blob/ba3b03c32cd33e1c09470f5434f9affa850c947f/CHANGELOG.md#русский).
@@ -89,6 +96,13 @@
 ---
 
 ## English
+
+### 0.2.0-dev.3 · test release · 15 December 2026
+
+- Rechecked three live Instagram Reels (MP4) and all 15 carousel JPEGs on the VPS. All three anonymous Story checks returned `error.api.link.unsupported`; Story downloads remain disabled.
+- The private preview streamed both mapped YouTube examples to completion: a 12,118,329-byte vertical WebM and a 53,049,501-byte horizontal WebM. The publisher, NASA SVS, serves the files. Unmapped IDs get a clear error. [Samples and limits](SOURCES.md#english).
+- Neither locale displays the engine name, its links or raw error codes. The engine stays on the server. Download history uses the existing browser database.
+- The updater keeps the same HTTPS address and the previous release directory, and rolls back automatically on a startup failure. A physical iPhone and saving WebM to Photos still need testing. GitHub Pages is unchanged.
 
 ### 0.2.0-dev.3 · additional sources · 14 December 2026
 

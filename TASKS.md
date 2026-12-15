@@ -4,6 +4,13 @@
 
 ## Русский
 
+### dev.3 · проверка выпуска 15 декабря
+
+- [x] На VPS получить три Reel и все 15 файлов карусели. Зафиксировать отказ трёх Stories без аккаунта.
+- [x] В превью получить разрешённые оригиналы для одного Shorts и одного обычного видео. Не запрашивать неизвестные ID у YouTube.
+- [x] Оставить техническое название и ссылки только в документации, убрать сырые коды из интерфейса.
+- [ ] Проверить версию на физическом iPhone в Safari и PWA, включая историю, карусель и экспорт WebM в «Файлы».
+
 ### dev.3 · дополнительные площадки и экспорт
 
 - [x] Проверить список сервисов локального Cobalt и доступность всех 17 ресурсов оболочки. Сверить 52 варианта ссылок с парсером всех 20 дополнительных площадок.
@@ -60,6 +67,13 @@
 Обновлять статус по результатам проверки. В открытых задачах указывать ответственного и следующий проверяемый результат.
 
 ## English
+
+### dev.3 · December 15 release checks
+
+- [x] Fetch three Reels and all 15 carousel files on the VPS; record the three anonymous Story rejections.
+- [x] Fetch one permitted Shorts original and one regular video original in preview. Do not query YouTube for unmapped IDs.
+- [x] Keep engine attribution in documentation and raw error codes out of the UI.
+- [ ] Test Safari and the installed PWA on a physical iPhone, including history, carousel export and saving WebM to Files.
 
 ### dev.3 · additional services and export
 

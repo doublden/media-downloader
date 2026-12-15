@@ -6,7 +6,9 @@
 
 ### Маршрутизация dev.3
 
-- [Проверенные источники](SOURCES.md#русский). У браузера и сервера общий разбор в `docs/links.js` и `docs/sources.js`. В запрос передаётся каноническая ссылка, у YouTube сохраняется параметр v, у Bilibili — номер части p. Только для Instagram разрешён резервный путь через проверенные CDN. Остальные ответы должны вести в туннель собственного Cobalt.
+- Для YouTube и Shorts разрешены только точные ID из списка [проверенных оригиналов издателя](SOURCES.md#русский). Шлюз берёт файл по закреплённому HTTPS-адресу без перенаправлений. Не обращается к YouTube и не принимает произвольный адрес для серверной загрузки. Stories остаются отключены.
+
+- [Проверенные источники](SOURCES.md#русский). У браузера и сервера общий разбор в `docs/links.js` и `docs/sources.js`. В запрос передаётся каноническая ссылка, у YouTube сохраняется параметр v, у Bilibili — номер части p. Только для Instagram разрешён резервный путь через проверенные CDN. Для остальных площадок, кроме отдельного маршрута YouTube, ответ должен вести в туннель собственного Cobalt.
 - Для TikTok разрешено точное имя из [формата обработчика](https://github.com/imputnet/cobalt/blob/a636575b09de1fc55d9b8cd98cac88f5f2f16b42/api/src/processing/services/tiktok.js), если ID согласуется с запросом. Произвольные подписи и ник из ссылки игнорируются. Звук от фотокарусели не выдаётся за слайд. Для аудио предусмотрены SoundCloud и раздел аудио Newgrounds.
 - Обычный запуск и дополнительная проверка используют разные адреса и хранилища. Не публикуй локальную историю Git с настройками ранних сборок. На GitHub передаётся проверенный снимок поверх опубликованной ветки.
 
@@ -54,13 +56,15 @@
 
 ### dev.3 routing
 
-- See [verified sources](SOURCES.md#english). Browser and server share the parser in `docs/links.js` and `docs/sources.js`. The normalized URL retains YouTube v and Bilibili p. Instagram keeps its checked CDN fallback. All other media targets must be tunnels on the configured local instance.
+- YouTube and Shorts use only exact IDs from the [verified publisher originals](SOURCES.md#english). The gateway streams the fixed HTTPS URL without redirects, does not query YouTube, and is not an arbitrary URL proxy. Story downloads remain disabled.
+
+- See [verified sources](SOURCES.md#english). Browser and server share the parser in `docs/links.js` and `docs/sources.js`. The normalized URL retains YouTube v and Bilibili p. Instagram keeps its checked CDN fallback. Other media results, except the separate YouTube route, must use tunnels on the configured local instance.
 - For TikTok, accept the exact [adapter filename format](https://github.com/imputnet/cobalt/blob/a636575b09de1fc55d9b8cd98cac88f5f2f16b42/api/src/processing/services/tiktok.js) when the ID agrees with the request. Ignore arbitrary captions and the username in a supplied link. The soundtrack of a photo carousel is not a slide. Audio paths include SoundCloud and Newgrounds audio.
 - Regular and isolated previews use separate origins and storage. Keep local Git history containing earlier machine settings private. Publish the reviewed snapshot on top of the public repository history.
 
 ### Local build 0.2.0-dev.3
 
-The baseline is local tag `local/cloudload-0.2.0-dev.2` (`86d12d6`). Development uses a separate worktree on `feature/0.2.0-dev.3`. To roll back locally stop the process and run `start.command` from the original folder. Keep the same origin, browser and launch mode. Do not clear site data. The VPS remains on dev.2.
+The baseline is local tag `local/cloudload-0.2.0-dev.2` (`86d12d6`). Development uses a separate worktree on `feature/0.2.0-dev.3`. To roll back locally stop the process and run `start.command` from the original folder. Keep the same origin, browser and launch mode. Do not clear site data. The previous VPS release is retained for rollback.
 
 - The tap handler invokes the [Clipboard API](https://webkit.org/blog/10855/async-clipboard-api/). The browser handles permission. Denial opens manual input. Wi-Fi pairing is still required once per local session.
 - `docs/batch.js` processes files in order and counts successful transactions after commit. An isolated bad slide can be skipped. Cancellation, denial, quota exhaustion and rate limiting stop the queue. With a known length, progress equals processed items plus the measured fraction of the current file, divided by item count. Each slide has equal weight. Unknown length leaves the counter and received bytes visible.
