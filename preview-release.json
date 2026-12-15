@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "commit": "3a1020ba22160be7777bf8d6532f494e545416bf",
+  "files": {
+    "package.json": "5bd80de53ed1bf49043ec669e951519b2af91559c93e88e1e552f00184876998",
+    "docs/index.html": "973e6152476d9a4a5e08c30c1c38bd7e79437ff88b2af2455f72428720d4ce66",
+    "docs/style.css": "ff09e718d1488436335de3e57c98f9f2f569a438c6e91f467fd00fb0adc4335e",
+    "docs/manifest.webmanifest": "bd59987d3830c36eb65fb14604d30a2eddaa08b8b17ffd0062d4f2cba5adb705",
+    "docs/app.js": "16924883cc91e1a0b98249a35c49056b8d0edf36a650aa3f6f0158aafff1395c",
+    "docs/cobalt.js": "b5df684a47e3f2d8b53a624c36cd61782519a75b58b873f8f4f4f9457e1044f0",
+    "docs/storage.js": "e78d84485270353fea1a9f58d79e7386cdb24ae51f48847d92683198a8b1b9a7",
+    "docs/strings.js": "957bcafc832394362a43808ce294ec879f11af0ff137913f217a583416b99c4c",
+    "docs/media.js": "40808f91ac8c905bf9a78ec90ea1aedf1bfd8d16c17ab09d6ae3d1080cde03e3",
+    "docs/sw.js": "a0dafedbf08e7a9542edbd39db506fe6cf91406c8d9f450061a5ab346629ad4e",
+    "docs/export.js": "aa21c74a2b837af25ce246ae5dd4d4e6d8b4e5aabad90e2b13483d563b7f67e5",
+    "docs/batch.js": "4b735d218c401873b1c1df03ff240a9467d643ce10f5e4f2b2a05f1d27e2edac",
+    "docs/links.js": "b1595c26581610fafaf7b521856d67ece3a91a99c27ddf464f672732c3c0d4fc",
+    "docs/sources.js": "a06912c562710701c88d0136a6286a481691faa88b1f2e4d451c3040b05e9eef",
+    "docs/extra-media.js": "f9d27421cad1c7f2d92eaf6d3aba86ee1b53ff81777cc221b222963b8fd903c9",
+    "docs/icons/192.png": "51a607f8f63faeb10bf2bf0cd8f58bc049dfdc204a4aff6448ce710220b59bbf",
+    "docs/icons/512.png": "4c3899df801f26f50c53875fbe9d7e1a5acd2579762f325f0b0c609fa0217ad2",
+    "docs/icons/apple.png": "ec52a16a3c365e312d4feb6a4a399c96fa82e691af69a286cd85fb3f9f376c46",
+    "server/main.mjs": "6c339b05e179c0f7c0c1fd5a8e3fa3111f2b00565615e6b0ccd93806b6d54949",
+    "server/lan.mjs": "745e0186ab8a828682415bd527177710c3e1b0dd00ac67b2340c885fecd0c544",
+    "server/http.mjs": "0cbd2fac3a62c6a654d6510c52131f6ac53bd23a79d0cd753d3f7234d6fd6a2f",
+    "server/gateway.mjs": "3d1bf598cd6d2cdf84b340ee4a0636965dc7716d21018d61d42aa6323c72b729",
+    "server/cobalt.mjs": "7d4cd0a4c3ced6d7b0b12d80b1f83719ce1b4b09fddf43266b19d35cb5d8b545"
+  }
+}
